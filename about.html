@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About — Web Developer & Designer</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="header.css">
+<link rel="stylesheet" href="footer.css">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="cur" id="C"></div>
+<div class="cur-r" id="CR"></div>
+<div class="rp" id="rp"></div>
+
+<!-- PAGE DOTS -->
+<div class="pd" id="pd">
+  <button class="pd-dot active" data-t="#hero"></button>
+  <button class="pd-dot" data-t="#about"></button>
+  <button class="pd-dot" data-t="#portfolio"></button>
+  <button class="pd-dot" data-t="#services"></button>
+  <button class="pd-dot" data-t="#blog"></button>
+  <button class="pd-dot" data-t="#contact"></button>
+</div>
+
+<!-- MENU OVERLAY -->
+<div class="menu-overlay" id="mo">
+  <ul class="menu-links">
+    <li><a href="#hero" onclick="closeMenu()">Home</a></li>
+    <li><a href="#about" onclick="closeMenu()">About</a></li>
+    <li><a href="#portfolio" onclick="closeMenu()">Portfolio</a></li>
+    <li><a href="#services" onclick="closeMenu()">Services</a></li>
+    <li><a href="#blog" onclick="closeMenu()">Blog</a></li>
+    <li><a href="#contact" onclick="closeMenu()">Contact</a></li>
+  </ul>
+  <div class="menu-footer">
+    <span>Available for Projects</span>
+    <a href="mailto:your.email@gmail.com">shaikhzakiya412@gmail.com</a>
+  </div>
+</div>
+
+<!-- FLOATING NAV -->
+<div class="nav-wrap" id="nw">
+  <div class="nav-pill" id="np">
+    <a href="#hero" class="nav-logo">Zakiya<span>·</span>Shaikh</a>
+    <button class="ham" id="ham" onclick="toggleMenu()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</div>
+<footer>
+  <span class="fl">Zakiya Shaikh</span>
+  <span class="ft">© 2025 · Web Developer & Designer · Mumbai · Available for Projects</span>
+</footer>
+
+<script>
+/* CURSOR */
+const C=document.getElementById('C'),CR=document.getElementById('CR');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;C.style.left=mx+'px';C.style.top=my+'px';});
+(function raf(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;CR.style.left=rx+'px';CR.style.top=ry+'px';requestAnimationFrame(raf);})();
+document.querySelectorAll('a,button,.cc,.ic,.ac').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{C.style.width='18px';C.style.height='18px';C.style.background='transparent';C.style.border='1.5px solid var(--gold)';CR.style.width='52px';CR.style.height='52px';});
+  el.addEventListener('mouseleave',()=>{C.style.width='10px';C.style.height='10px';C.style.background='var(--gold)';C.style.border='none';CR.style.width='32px';CR.style.height='32px';});
+});
+
+/* HAMBURGER MENU */
+let mOpen=false;
+function toggleMenu(){mOpen=!mOpen;document.getElementById('mo').classList.toggle('open',mOpen);document.getElementById('ham').classList.toggle('open',mOpen);document.body.style.overflow=mOpen?'hidden':'';}
+function closeMenu(){mOpen=false;document.getElementById('mo').classList.remove('open');document.getElementById('ham').classList.remove('open');document.body.style.overflow='';}
+document.getElementById('mo').addEventListener('click',function(e){if(e.target===this)closeMenu();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
+
+/* NAV SCROLL */
+const np=document.getElementById('np');
+window.addEventListener('scroll',()=>{np.classList.toggle('scrolled',scrollY>60);});
+
+/* READING PROGRESS */
+const rp=document.getElementById('rp');
+window.addEventListener('scroll',()=>{rp.style.width=(scrollY/(document.documentElement.scrollHeight-innerHeight)*100)+'%';});
+
+/* REVEAL */
+const rvEls=document.querySelectorAll('.rv');
+const rvO=new IntersectionObserver(en=>{en.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis');});},{threshold:.12});
+rvEls.forEach(el=>rvO.observe(el));
+
+/* SKILL BARS */
+const skO=new IntersectionObserver(en=>{en.forEach(e=>{if(e.isIntersecting){e.target.querySelectorAll('.sk-fill').forEach(b=>{setTimeout(()=>{b.style.width=b.dataset.w+'%';},180);});skO.unobserve(e.target);}});},{threshold:.3});
+const skb=document.getElementById('skb');if(skb)skO.observe(skb);
+
+/* COUNTERS */
+function count(el,tg,dur=1500){let s=null;(function step(ts){if(!s)s=ts;const p=Math.min((ts-s)/dur,1),e=1-Math.pow(1-p,3);el.textContent=Math.round(e*tg);if(p<1)requestAnimationFrame(step);})();}
+const cO=new IntersectionObserver(en=>{en.forEach(e=>{if(e.isIntersecting){e.target.querySelectorAll('[data-tg]').forEach(el=>count(el,+el.dataset.tg));cO.unobserve(e.target);}});},{threshold:.3});
+const ach=document.getElementById('achievements');if(ach)cO.observe(ach);
+
+/* PAGE DOTS */
+const secs=['#hero','#skills','#career','#achievements','#contact'];
+const dots=document.querySelectorAll('.pd-dot');
+dots.forEach(d=>d.addEventListener('click',()=>document.querySelector(d.dataset.t).scrollIntoView({behavior:'smooth'})));
+const pdEl=document.getElementById('pd');
+const dO=new IntersectionObserver(en=>{en.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>=.45){const i=secs.indexOf('#'+e.target.id);dots.forEach((d,j)=>d.classList.toggle('active',j===i));pdEl.classList.toggle('light',['skills','contact'].includes(e.target.id));}});},{threshold:.45});
+secs.forEach(s=>{const el=document.querySelector(s);if(el)dO.observe(el);});
+
+/* PARALLAX ORBS */
+window.addEventListener('mousemove',e=>{const cx=innerWidth/2,cy=innerHeight/2;document.querySelectorAll('.orb').forEach((o,i)=>{const s=(i+1)*.007;o.style.transform=`translate(${(e.clientX-cx)*s}px,${(e.clientY-cy)*s}px)`;});});
+
+/* FORM */
+function hsub(e){e.preventDefault();const b=document.getElementById('fsb'),m=document.getElementById('fm');b.textContent='Sending…';b.disabled=true;setTimeout(()=>{b.textContent='Sent ✓';m.style.display='block';setTimeout(()=>{b.textContent='Send Message →';b.disabled=false;m.style.display='none';e.target.reset();},4000);},1200);}
+</script>
+
+<script>
+// PORTFOLIO DATA
+const portfolioItems = [
+  {
+    title: "E-Commerce Platform",
+    type: "Web Application",
+    description: "Modern shopping experience with AI recommendations and seamless checkout flow.",
+    image: "AL-NUAIM.png",
+    badge: "2025"
+  },
+  {
+    title: "SaaS Dashboard",
+    type: "Web Application",
+    description: "Real-time analytics platform with interactive data visualizations and reporting.",
+    image: "microlab.PNG",
+    badge: "2025"
+  },
+  {
+    title: "Brand Website",
+    type: "Web Design",
+    description: "Luxury brand portfolio showcasing craftsmanship with immersive storytelling.",
+    image: "qi.PNG",
+    badge: "2024"
+  },
+  {
+    title: "Mobile App",
+    type: "Full-Stack",
+    description: "Cross-platform mobile application with offline-first architecture.",
+    image: "sft.PNG",
+    badge: "2024"
+  },
+  {
+    title: "API Integration",
+    type: "Backend",
+    description: "Scalable microservices architecture powering multiple client applications.",
+    image: "AL-NUAIM.PNG",
+    badge: "2024"
+  }
+];
+ 
+class LuxuryCarousel {
+  constructor() {
+    this.currentIndex = 0;
+    this.track = document.getElementById('carouselTrack');
+    this.dotsContainer = document.getElementById('dots');
+    this.prevBtn = document.querySelector('.carousel-btn.prev');
+    this.nextBtn = document.querySelector('.carousel-btn.next');
+    this.autoplayInterval = null;
+    this.autoplayDelay = 3000; // 5 seconds
+ 
+    this.init();
+  }
+ 
+  init() {
+    this.renderCards();
+    this.renderDots();
+    this.attachEventListeners();
+    this.startAutoplay();
+  }
+ 
+  renderCards() {
+    this.track.innerHTML = portfolioItems.map((item, index) => `
+      <div class="card-wrapper" data-index="${index}">
+        <div class="portfolio-card">
+          <img src="${item.image}" alt="${item.title}" class="card-image">
+          <div class="card-overlay">
+            <span class="card-type">${item.type}</span>
+            <h3 class="card-title">${item.title}</h3>
+            <p class="card-description">${item.description}</p>
+            <span class="card-cta">View Project</span>
+          </div>
+          <div class="card-badge">${item.badge}</div>
+        </div>
+      </div>
+    `).join('');
+ 
+    this.updateCardPositions();
+  }
+ 
+  renderDots() {
+    this.dotsContainer.innerHTML = portfolioItems.map((_, index) => `
+      <button class="dot ${index === 0 ? 'active' : ''}" data-index="${index}" aria-label="Go to slide ${index + 1}"></button>
+    `).join('');
+ 
+    this.dotsContainer.addEventListener('click', (e) => {
+      if (e.target.classList.contains('dot')) {
+        this.currentIndex = parseInt(e.target.dataset.index);
+        this.updateCarousel();
+        this.resetAutoplay();
+      }
+    });
+  }
+ 
+  attachEventListeners() {
+    this.prevBtn.addEventListener('click', () => this.prev());
+    this.nextBtn.addEventListener('click', () => this.next());
+ 
+    // Pause autoplay on hover
+    document.querySelector('.carousel-container').addEventListener('mouseenter', () => {
+      this.stopAutoplay();
+    });
+ 
+    document.querySelector('.carousel-container').addEventListener('mouseleave', () => {
+      this.startAutoplay();
+    });
+  }
+ 
+  next() {
+    this.currentIndex = (this.currentIndex + 1) % portfolioItems.length;
+    this.updateCarousel();
+    this.resetAutoplay();
+  }
+ 
+  prev() {
+    this.currentIndex = (this.currentIndex - 1 + portfolioItems.length) % portfolioItems.length;
+    this.updateCarousel();
+    this.resetAutoplay();
+  }
+ 
+  updateCarousel() {
+    this.updateCardPositions();
+    this.updateDots();
+  }
+ 
+  updateCardPositions() {
+    const cards = document.querySelectorAll('.card-wrapper');
+    cards.forEach((card, index) => {
+      const cardElement = card.querySelector('.portfolio-card');
+      const distance = (index - this.currentIndex + portfolioItems.length) % portfolioItems.length;
+ 
+      cardElement.classList.remove('active', 'prev', 'next', 'far-prev', 'far-next');
+ 
+      if (distance === 0) {
+        cardElement.classList.add('active');
+      } else if (distance === 1) {
+        cardElement.classList.add('next');
+      } else if (distance === portfolioItems.length - 1) {
+        cardElement.classList.add('prev');
+      } else if (distance < portfolioItems.length / 2) {
+        cardElement.classList.add('far-next');
+      } else {
+        cardElement.classList.add('far-prev');
+      }
+    });
+  }
+ 
+  updateDots() {
+    document.querySelectorAll('.dot').forEach((dot, index) => {
+      dot.classList.toggle('active', index === this.currentIndex);
+    });
+  }
+ 
+  startAutoplay() {
+    this.autoplayInterval = setInterval(() => this.next(), this.autoplayDelay);
+  }
+ 
+  stopAutoplay() {
+    if (this.autoplayInterval) {
+      clearInterval(this.autoplayInterval);
+      this.autoplayInterval = null;
+    }
+  }
+ 
+  resetAutoplay() {
+    this.stopAutoplay();
+    this.startAutoplay();
+  }
+}
+ 
+// Initialize carousel when DOM is ready
+document.addEventListener('DOMContentLoaded', () => {
+  new LuxuryCarousel();
+});
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const points = document.querySelectorAll(".point");
+
+  points.forEach((point, i) => {
+    setTimeout(() => {
+      point.classList.add("active");
+    }, i * 250); // stagger effect
+  });
+});
+</script>
+</body>
+</html>
